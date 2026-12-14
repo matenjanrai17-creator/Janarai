@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LULUPI KIDS — управление детским садом</title>
+<style>
+  :root{
+    --bg:#f6f4ff; --card:#fff; --text:#2b2540; --muted:#7b7493; --line:#ebe7f7;
+    --primary:#7c5cff; --primary-2:#a58bff; --pink:#ff6fa5; --green:#22b07d; --red:#e5484d; --yellow:#ffb020; --blue:#3b82f6;
+    --radius:16px; --shadow:0 4px 18px rgba(80,60,160,.08);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:15px;display:flex;min-height:100vh}
+  button,input,select,textarea{font:inherit;color:inherit}
+  /* sidebar */
+  #sidebar{width:240px;flex-shrink:0;background:linear-gradient(180deg,#7c5cff 0%,#b05cff 60%,#ff6fa5 100%);color:#fff;padding:22px 14px;position:sticky;top:0;height:100vh;overflow-y:auto}
+  .logo{display:flex;align-items:center;gap:10px;padding:0 8px 22px}
+  .logo-badge{width:44px;height:44px;border-radius:14px;background:#fff;color:var(--primary);display:grid;place-items:center;font-size:24px}
+  .logo-text b{display:block;font-size:18px;letter-spacing:.5px}
+  .logo-text small{opacity:.85;font-size:12px}
+  #nav button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;color:#fff;padding:11px 12px;border-radius:12px;cursor:pointer;text-align:left;font-size:15px;opacity:.9}
+  #nav button:hover{background:rgba(255,255,255,.15);opacity:1}
+  #nav button.active{background:#fff;color:var(--primary);font-weight:600;opacity:1}
+  #nav .ico{width:22px;text-align:center}
+  main{flex:1;min-width:0;padding:24px 28px 60px}
+  #topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+  #topbar h1{margin:0;font-size:26px}
+  #topActions{display:flex;gap:8px;flex-wrap:wrap}
+  /* elements */
+  .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 20px;margin-bottom:18px}
+  .card h3{margin:0 0 12px;font-size:17px}
+  .grid{display:grid;gap:16px}
+  .stats{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));margin-bottom:18px}
+  .stat{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px;border-left:5px solid var(--primary)}
+  .stat .label{color:var(--muted);font-size:13px}
+  .stat .value{font-size:24px;font-weight:700;margin-top:4px}
+  .stat .sub{color:var(--muted);font-size:12px;margin-top:2px}
+  .stat.green{border-color:var(--green)} .stat.red{border-color:var(--red)} .stat.pink{border-color:var(--pink)} .stat.yellow{border-color:var(--yellow)} .stat.blue{border-color:var(--blue)}
+  .two{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+  .btn{border:0;border-radius:11px;padding:9px 15px;cursor:pointer;background:#efeaff;color:var(--primary);font-weight:600;white-space:nowrap}
+  .btn:hover{filter:brightness(.97)}
+  .btn.primary{background:var(--primary);color:#fff}
+  .btn.danger{background:#fde8e8;color:var(--red)}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+  .btn.sm{padding:5px 10px;font-size:13px;border-radius:9px}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  .toolbar input,.toolbar select{padding:9px 12px;border:1px solid var(--line);border-radius:11px;background:#fff}
+  .toolbar .spacer{flex:1}
+  .table-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:10px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+  th{font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);font-weight:600;background:#faf9ff}
+  tr:hover td{background:#fbfaff}
+  td.num,th.num{text-align:right;white-space:nowrap}
+  tfoot td{font-weight:700;background:#faf9ff}
+  .actions{white-space:nowrap;text-align:right}
+  .link{color:var(--primary);cursor:pointer;font-weight:600}
+  .link:hover{text-decoration:underline}
+  .muted{color:var(--muted)}
+  .pos{color:var(--green);font-weight:600} .neg{color:var(--red);font-weight:600}
+  .badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:12px;font-weight:600;background:#efeaff;color:var(--primary)}
+  .badge.green{background:#e3f7ef;color:var(--green)} .badge.red{background:#fde8e8;color:var(--red)} .badge.gray{background:#eee;color:#777} .badge.yellow{background:#fff3dc;color:#b77700}
+  .empty{text-align:center;color:var(--muted);padding:30px 10px}
+  .banner{background:#fff3dc;border:1px solid #ffd98a;border-radius:14px;padding:12px 16px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .tabs{display:flex;gap:6px;margin-bottom:14px}
+  .tabs button{border:0;padding:9px 16px;border-radius:11px;background:#fff;cursor:pointer;box-shadow:var(--shadow)}
+  .tabs button.active{background:var(--primary);color:#fff}
+  /* attendance */
+  .att-row{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--line)}
+  .att-row .nm{flex:1;min-width:0}
+  .att-btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 11px;cursor:pointer;font-size:14px}
+  .att-btn.on.p{background:var(--green);color:#fff;border-color:var(--green)}
+  .att-btn.on.a{background:var(--red);color:#fff;border-color:var(--red)}
+  .att-btn.on.s{background:var(--yellow);color:#fff;border-color:var(--yellow)}
+  .sheet td,.sheet th{padding:5px 4px;text-align:center;font-size:12px;min-width:24px}
+  .sheet td:first-child,.sheet th:first-child{text-align:left;min-width:160px;position:sticky;left:0;background:#fff}
+  .sheet .p{color:var(--green);font-weight:700} .sheet .a{color:var(--red);font-weight:700} .sheet .s{color:#b77700;font-weight:700}
+  .sheet .we{background:#f6f4ff}
+  /* bars */
+  .bar-row{display:grid;grid-template-columns:140px 1fr 110px;gap:10px;align-items:center;margin:7px 0;font-size:14px}
+  .bar{height:10px;background:#f0edfb;border-radius:6px;overflow:hidden}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--primary),var(--pink));border-radius:6px}
+  .chart{display:flex;align-items:flex-end;gap:8px;height:180px;padding:10px 0 0}
+  .chart .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+  .chart .pair{display:flex;gap:3px;align-items:flex-end;height:100%;width:100%;justify-content:center}
+  .chart .pair i{width:40%;max-width:18px;border-radius:5px 5px 0 0;min-height:2px}
+  .chart .inc{background:var(--green)} .chart .exp{background:var(--pink)}
+  .chart small{font-size:11px;color:var(--muted)}
+  .legend{display:flex;gap:16px;font-size:13px;color:var(--muted)}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+  /* modal */
+  .modal{position:fixed;inset:0;background:rgba(30,20,60,.45);display:flex;align-items:flex-start;justify-content:center;padding:40px 14px;z-index:50;overflow-y:auto}
+  .modal.hidden{display:none}
+  .modal-box{background:#fff;border-radius:20px;width:100%;max-width:640px;padding:20px 22px;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+  .modal-box.wide{max-width:860px}
+  .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+  .modal-head h2{margin:0;font-size:20px}
+  .x{border:0;background:#f3f0ff;width:34px;height:34px;border-radius:10px;font-size:20px;cursor:pointer}
+  .form{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
+  .field{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted)}
+  .field.wide{grid-column:1/-1}
+  .field input,.field select,.field textarea{padding:10px 12px;border:1px solid var(--line);border-radius:11px;font-size:15px;color:var(--text);background:#fff}
+  .field input:focus,.field select:focus,.field textarea:focus,.toolbar input:focus{outline:2px solid var(--primary-2);border-color:transparent}
+  .field textarea{min-height:80px;resize:vertical}
+  .form-actions{grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
+  .info{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px 18px;margin-bottom:16px}
+  .info div span{display:block;font-size:12px;color:var(--muted)}
+  #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(100px);background:#2b2540;color:#fff;padding:11px 20px;border-radius:12px;transition:.25s;z-index:60;opacity:0}
+  #toast.show{transform:translateX(-50%);opacity:1}
+  @media (max-width:820px){
+    body{flex-direction:column}
+    #sidebar{width:100%;height:auto;position:sticky;top:0;z-index:20;padding:10px}
+    .logo{padding:0 4px 8px}
+    .logo-badge{width:34px;height:34px;font-size:18px}
+    #nav{display:flex;overflow-x:auto;gap:4px}
+    #nav button{width:auto;white-space:nowrap;padding:8px 10px;font-size:14px}
+    main{padding:16px 12px 60px}
+    .form{grid-template-columns:1fr}
+    .bar-row{grid-template-columns:100px 1fr 90px}
+  }
+  @media print{
+    #sidebar,#topActions,.toolbar,.btn,.actions,.tabs{display:none!important}
+    body{background:#fff} .card,.stat{box-shadow:none;border:1px solid #ddd}
+    main{padding:0}
+  }
+</style>
+</head>
+<body>
+<aside id="sidebar">
+  <div class="logo">
+    <div class="logo-badge">🧸</div>
+    <div class="logo-text"><b id="kgName">LULUPI KIDS</b><small>детский сад</small></div>
+  </div>
+  <nav id="nav"></nav>
+</aside>
+<main>
+  <header id="topbar"><h1 id="pageTitle"></h1><div id="topActions"></div></header>
+  <div id="view"></div>
+</main>
+<div id="modal" class="modal hidden" onmousedown="if(event.target===this)closeModal()">
+  <div class="modal-box" id="modalBox">
+    <div class="modal-head"><h2 id="modalTitle"></h2><button class="x" onclick="closeModal()">×</button></div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+<div id="toast"></div>
+<input type="file" id="importFile" accept=".json,application/json" hidden onchange="importData(this)">
+
+<script>
+/* ================== ДАННЫЕ ================== */
+const KEY = 'lulupi_kids_db_v1';
+const DEFAULT = {
+  settings: {
+    name: 'LULUPI KIDS',
+    currency: 'сом',
+    groups: ['Ясельная', 'Младшая', 'Средняя', 'Старшая'],
+    expenseCategories: ['Продукты', 'Аренда', 'Коммунальные услуги', 'Игрушки и пособия', 'Канцелярия', 'Хозтовары', 'Ремонт', 'Реклама', 'Налоги', 'Прочее']
+  },
+  children: [], charges: [], payments: [], attendance: {}, staff: [], salaries: [], expenses: []
+};
+let db = load();
+
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY));
+    if (d && typeof d === 'object') {
+      const base = JSON.parse(JSON.stringify(DEFAULT));
+      const out = Object.assign(base, d);
+      out.settings = Object.assign({}, DEFAULT.settings, d.settings || {});
+      return out;
+    }
+  } catch (e) { console.error(e); }
+  return JSON.parse(JSON.stringify(DEFAULT));
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(db)); }
+  catch (e) { alert('Не удалось сохранить данные: ' + e.message); }
+}
+
+/* ================== ПОМОЩНИКИ ================== */
+const $ = s => document.querySelector(s);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const curMonth = () => todayStr().slice(0, 7);
+const MONTHS = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+const MONTHS_SHORT = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+const monthName = m => { if (!m) return ''; const [y, mm] = m.split('-'); return `${MONTHS[+mm - 1]} ${y}`; };
+const fmtDate = d => d ? d.split('-').reverse().join('.') : '';
+const num = v => Number(v) || 0;
+const sum = (arr, f) => arr.reduce((s, x) => s + num(f ? f(x) : x), 0);
+const money = n => new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 }).format(num(n)) + ' ' + db.settings.currency;
+const daysInMonth = m => { const [y, mm] = m.split('-').map(Number); return new Date(y, mm, 0).getDate(); };
+function age(b) {
+  if (!b) return '';
+  const d = new Date(b), n = new Date();
+  let months = (n.getFullYear() - d.getFullYear()) * 12 + n.getMonth() - d.getMonth();
+  if (n.getDate() < d.getDate()) months--;
+  if (months < 0) return '';
+  const y = Math.floor(months / 12), m = months % 12;
+  const yw = y % 10 === 1 && y % 100 !== 11 ? 'год' : (y % 10 >= 2 && y % 10 <= 4 && (y % 100 < 10 || y % 100 >= 20) ? 'года' : 'лет');
+  return y ? `${y} ${yw}${m ? ' ' + m + ' мес.' : ''}` : `${m} мес.`;
+}
+const child = id => db.children.find(c => c.id === id);
+const childName = id => child(id)?.name || '(удалён)';
+const employee = id => db.staff.find(s => s.id === id);
+const staffName = id => employee(id)?.name || '(удалён)';
+const activeChildren = () => db.children.filter(c => c.status !== 'left').sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+const activeStaff = () => db.staff.filter(s => s.status !== 'left').sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+const balance = id => sum(db.charges.filter(c => c.childId === id), c => c.amount) - sum(db.payments.filter(p => p.childId === id), p => p.amount);
+const byDateDesc = (a, b) => (b.date || '').localeCompare(a.date || '');
+const groupOptions = (withAll) => (withAll ? [['', 'Все группы']] : [['', '— не выбрана —']]).concat(db.settings.groups.map(g => [g, g]));
+const selectHtml = (opts, val, onchange) => `<select onchange="${onchange}">${opts.map(([v, l]) => `<option value="${esc(v)}" ${String(v) === String(val) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+const balanceHtml = b => b > 0 ? `<span class="neg">долг ${money(b)}</span>` : b < 0 ? `<span class="pos">аванс ${money(-b)}</span>` : `<span class="muted">0</span>`;
+
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* ================== МОДАЛЬНЫЕ ОКНА И ФОРМЫ ================== */
+function openModal(title, html, wide) {
+  $('#modalTitle').textContent = title;
+  $('#modalBody').innerHTML = html;
+  $('#modalBox').classList.toggle('wide', !!wide);
+  $('#modal').classList.remove('hidden');
+}
+function closeModal() { $('#modal').classList.add('hidden'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+function fieldHtml(f, v) {
+  v = v ?? f.default ?? '';
+  const req = f.required ? 'required' : '';
+  let input;
+  if (f.type === 'select') {
+    input = `<select name="${f.name}" ${req} ${f.attrs || ''}>${f.options.map(o => {
+      const [val, lab] = Array.isArray(o) ? o : [o, o];
+      return `<option value="${esc(val)}" ${String(val) === String(v) ? 'selected' : ''}>${esc(lab)}</option>`;
+    }).join('')}</select>`;
+  } else if (f.type === 'textarea') {
+    input = `<textarea name="${f.name}" ${req} placeholder="${esc(f.placeholder || '')}">${esc(v)}</textarea>`;
+  } else {
+    const extra = f.type === 'number' ? 'step="any" min="0" inputmode="decimal"' : '';
+    input = `<input type="${f.type || 'text'}" name="${f.name}" value="${esc(v)}" ${req} ${extra} placeholder="${esc(f.placeholder || '')}" ${f.attrs || ''}>`;
+  }
+  return `<label class="field ${f.wide ? 'wide' : ''}"><span>${esc(f.label)}${f.required ? ' *' : ''}</span>${input}</label>`;
+}
+
+function openForm(title, fields, values, onSave) {
+  const html = `<form id="f" class="form" autocomplete="off">${fields.map(f => fieldHtml(f, values?.[f.name])).join('')}
+    <div class="form-actions"><button type="button" class="btn ghost" onclick="closeModal()">Отмена</button><button class="btn primary">Сохранить</button></div></form>`;
+  openModal(title, html);
+  const form = $('#f');
+  setTimeout(() => form.querySelector('input,select,textarea')?.focus(), 30);
+  form.onsubmit = e => {
+    e.preventDefault();
+    const data = {};
+    fields.forEach(f => {
+      let v = form.elements[f.name].value;
+      data[f.name] = f.type === 'number' ? (v === '' ? 0 : Number(v)) : v.trim();
+    });
+    if (onSave(data) !== false) { save(); closeModal(); render(); toast('Сохранено'); }
+  };
+}
+
+function removeItem(list, id, msg) {
+  if (!confirm(msg || 'Удалить запись?')) return;
+  db[list] = db[list].filter(x => x.id !== id);
+  save(); render(); toast('Удалено');
+}
+
+/* ================== СОСТОЯНИЕ ИНТЕРФЕЙСА ================== */
+const ui = { view: 'dashboard', month: curMonth(), date: todayStr(), group: '', status: 'active', search: '', attTab: 'day', year: new Date().getFullYear(), category: '' };
+const monthInput = () => `<input type="month" value="${ui.month}" onchange="if(this.value){ui.month=this.value;render()}">`;
+
+const NAV = [
+  ['dashboard', '🏠', 'Главная'],
+  ['children', '👶', 'Дети'],
+  ['payments', '💳', 'Оплаты'],
+  ['debts', '📋', 'Начисления и долги'],
+  ['attendance', '✅', 'Посещаемость'],
+  ['staff', '👩‍🏫', 'Сотрудники'],
+  ['salaries', '💰', 'Зарплаты'],
+  ['expenses', '🧾', 'Расходы'],
+  ['reports', '📊', 'Отчёты'],
+  ['settings', '⚙️', 'Настройки']
+];
+
+function go(v) { ui.view = v; render(); window.scrollTo(0, 0); }
+
+function render() {
+  $('#kgName').textContent = db.settings.name || 'LULUPI KIDS';
+  document.title = (db.settings.name || 'LULUPI KIDS') + ' — управление детским садом';
+  $('#nav').innerHTML = NAV.map(([id, ico, label]) => `<button class="${ui.view === id ? 'active' : ''}" onclick="go('${id}')"><span class="ico">${ico}</span>${label}</button>`).join('');
+  const item = NAV.find(n => n[0] === ui.view);
+  $('#pageTitle').textContent = item[2];
+  $('#topActions').innerHTML = '';
+  $('#view').innerHTML = VIEWS[ui.view]();
+}
+
+/* ================== НАЧИСЛЕНИЯ ================== */
+function childrenToCharge(month) {
+  return db.children.filter(c => c.status !== 'left' && num(c.fee) > 0
+    && (!c.startDate || c.startDate.slice(0, 7) <= month)
+    && !db.charges.some(x => x.childId === c.id && x.month === month && x.auto));
+}
+function generateCharges(month) {
+  const list = childrenToCharge(month);
+  if (!list.length) { toast('Все начисления за ' + monthName(month).toLowerCase() + ' уже сделаны'); return; }
+  if (!confirm(`Начислить оплату за ${monthName(month).toLowerCase()} для ${list.length} детей по их ежемесячному тарифу?`)) return;
+  list.forEach(c => db.charges.push({ id: uid(), childId: c.id, month, amount: num(c.fee), note: 'Ежемесячная оплата', auto: true }));
+  save(); render(); toast(`Начислено: ${list.length}`);
+}
+
+/* ================== ГЛАВНАЯ ================== */
+function viewDashboard() {
+  const m = curMonth(), t = todayStr();
+  const kids = activeChildren();
+  const att = db.attendance[t] || {};
+  const present = kids.filter(c => att[c.id] === 'p').length;
+  const sick = kids.filter(c => att[c.id] === 's').length;
+  const income = sum(db.payments.filter(p => (p.date || '').startsWith(m)), p => p.amount);
+  const exp = sum(db.expenses.filter(e => (e.date || '').startsWith(m)), e => e.amount);
+  const sal = sum(db.salaries.filter(s => (s.date || '').startsWith(m)), s => s.amount);
+  const debtors = db.children.map(c => ({ c, b: balance(c.id) })).filter(x => x.b > 0).sort((a, b) => b.b - a.b);
+  const totalDebt = sum(debtors, x => x.b);
+  const toCharge = childrenToCharge(m).length;
+  const salaryDue = sum(activeStaff(), s => Math.max(0, num(s.salary) - sum(db.salaries.filter(x => x.staffId === s.id && x.month === m), x => x.amount)));
+
+  let html = '';
+  if (toCharge) html += `<div class="banner"><div>⚠️ Не сделаны начисления за <b>${monthName(m).toLowerCase()}</b> для ${toCharge} детей.</div><button class="btn primary" onclick="generateCharges('${m}')">Начислить сейчас</button></div>`;
+  html += `<div class="grid stats">
+    <div class="stat"><div class="label">Детей в саду</div><div class="value">${kids.length}</div><div class="sub">${db.settings.groups.length} групп</div></div>
+    <div class="stat blue"><div class="label">Сегодня пришли</div><div class="value">${present} / ${kids.length}</div><div class="sub">болеют: ${sick} · <span class="link" onclick="go('attendance')">отметить</span></div></div>
+    <div class="stat green"><div class="label">Поступления за ${MONTHS[+m.slice(5) - 1].toLowerCase()}</div><div class="value">${money(income)}</div></div>
+    <div class="stat pink"><div class="label">Расходы + зарплаты</div><div class="value">${money(exp + sal)}</div><div class="sub">расходы ${money(exp)} · зарплаты ${money(sal)}</div></div>
+    <div class="stat ${income - exp - sal >= 0 ? 'green' : 'red'}"><div class="label">Прибыль за месяц</div><div class="value">${money(income - exp - sal)}</div></div>
+    <div class="stat red"><div class="label">Задолженность родителей</div><div class="value">${money(totalDebt)}</div><div class="sub">должников: ${debtors.length}</div></div>
+    <div class="stat yellow"><div class="label">Осталось выплатить зарплат</div><div class="value">${money(salaryDue)}</div><div class="sub">за ${MONTHS[+m.slice(5) - 1].toLowerCase()}</div></div>
+  </div>`;
+  const lastPays = [...db.payments].sort(byDateDesc).slice(0, 6);
+  html += `<div class="grid two">
+    <div class="card"><h3>💸 Главные должники</h3>${debtors.length ? `<table><tbody>${debtors.slice(0, 6).map(x => `<tr><td><span class="link" onclick="showChild('${x.c.id}')">${esc(x.c.name)}</span><div class="muted" style="font-size:12px">${esc(x.c.phone || '')}</div></td><td class="num neg">${money(x.b)}</td><td class="actions"><button class="btn sm" onclick="paymentForm(null,'${x.c.id}')">Оплата</button></td></tr>`).join('')}</tbody></table>${debtors.length > 6 ? `<p><span class="link" onclick="go('debts')">Все должники (${debtors.length}) →</span></p>` : ''}` : '<div class="empty">Долгов нет 🎉</div>'}</div>
+    <div class="card"><h3>🧾 Последние оплаты</h3>${lastPays.length ? `<table><tbody>${lastPays.map(p => `<tr><td>${fmtDate(p.date)}</td><td>${esc(childName(p.childId))}</td><td class="num pos">${money(p.amount)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">Оплат пока нет</div>'}</div>
+  </div>`;
+  if (!db.children.length && !db.staff.length) {
+    html += `<div class="card"><h3>👋 Добро пожаловать!</h3><p>Начните с добавления детей и сотрудников, или загрузите демонстрационные данные, чтобы посмотреть, как всё работает.</p>
+      <div class="toolbar"><button class="btn primary" onclick="go('children');childForm()">+ Добавить ребёнка</button><button class="btn" onclick="go('staff');staffForm()">+ Добавить сотрудника</button><button class="btn ghost" onclick="loadDemo()">Загрузить демо-данные</button></div></div>`;
+  }
+  return html;
+}
+
+/* ================== ДЕТИ ================== */
+function filteredChildren() {
+  const q = ui.search.toLowerCase();
+  return db.children.filter(c =>
+    (ui.status === 'all' || (ui.status === 'active' ? c.status !== 'left' : c.status === 'left')) &&
+    (!ui.group || c.group === ui.group) &&
+    (!q || [c.name, c.parentName, c.phone, c.parent2].some(v => (v || '').toLowerCase().includes(q)))
+  ).sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+}
+function childrenTable() {
+  const list = filteredChildren();
+  if (!list.length) return '<div class="empty">Нет детей по выбранным условиям</div>';
+  return `<div class="table-wrap"><table><thead><tr><th>Ребёнок</th><th>Возраст</th><th>Группа</th><th>Родитель</th><th>Телефон</th><th class="num">Оплата/мес</th><th class="num">Баланс</th><th></th></tr></thead><tbody>
+  ${list.map(c => `<tr>
+    <td><span class="link" onclick="showChild('${c.id}')">${esc(c.name)}</span>${c.status === 'left' ? ' <span class="badge gray">выбыл</span>' : ''}${c.notes ? ' <span title="' + esc(c.notes) + '">📝</span>' : ''}</td>
+    <td>${age(c.birthDate)}</td><td>${c.group ? `<span class="badge">${esc(c.group)}</span>` : ''}</td>
+    <td>${esc(c.parentName || '')}</td><td>${c.phone ? `<a href="tel:${esc(c.phone)}">${esc(c.phone)}</a>` : ''}</td>
+    <td class="num">${money(c.fee)}</td><td class="num">${balanceHtml(balance(c.id))}</td>
+    <td class="actions"><button class="btn sm" onclick="paymentForm(null,'${c.id}')">Оплата</button> <button class="btn sm ghost" onclick="childForm('${c.id}')">✏️</button></td>
+  </tr>`).join('')}</tbody></table></div><p class="muted">Всего: ${list.length}</p>`;
+}
+function viewChildren() {
+  $('#topActions').innerHTML = `<button class="btn primary" onclick="childForm()">+ Добавить ребёнка</button>`;
+  return `<div class="card"><div class="toolbar">
+    <input type="search" placeholder="🔍 Поиск по имени, родителю, телефону" value="${esc(ui.search)}" oninput="ui.search=this.value;$('#list').innerHTML=childrenTable()" style="min-width:260px;flex:1">
+    ${selectHtml(groupOptions(true), ui.group, 'ui.group=this.value;render()')}
+    ${selectHtml([['active', 'Посещают'], ['left', 'Выбывшие'], ['all', 'Все']], ui.status, 'ui.status=this.value;render()')}
+    <button class="btn ghost" onclick="exportChildrenCSV()">⬇ Excel</button>
+  </div><div id="list">${childrenTable()}</div></div>`;
+}
+function childForm(id) {
+  const c = id ? child(id) : null;
+  openForm(c ? 'Редактировать ребёнка' : 'Новый ребёнок', [
+    { name: 'name', label: 'ФИО ребёнка', required: true, wide: true },
+    { name: 'birthDate', label: 'Дата рождения', type: 'date' },
+    { name: 'group', label: 'Группа', type: 'select', options: groupOptions(false) },
+    { name: 'parentName', label: 'ФИО родителя' },
+    { name: 'phone', label: 'Телефон родителя', type: 'tel' },
+    { name: 'parent2', label: 'Второй контакт (имя, телефон)', wide: true },
+    { name: 'fee', label: `Оплата в месяц (${db.settings.currency})`, type: 'number' },
+    { name: 'startDate', label: 'Дата поступления', type: 'date', default: todayStr() },
+    { name: 'status', label: 'Статус', type: 'select', options: [['active', 'Посещает'], ['left', 'Выбыл']] },
+    { name: 'leftDate', label: 'Дата выбытия', type: 'date' },
+    { name: 'notes', label: 'Заметки (аллергии, особенности, кто забирает)', type: 'textarea', wide: true }
+  ], c, data => {
+    if (c) Object.assign(c, data);
+    else db.children.push({ id: uid(), ...data });
+  });
+}
+function deleteChild(id) {
+  if (!confirm('Удалить ребёнка вместе со всеми его оплатами, начислениями и посещаемостью?\n\nЕсли ребёнок просто ушёл из сада — лучше поставьте статус «Выбыл».')) return;
+  db.children = db.children.filter(c => c.id !== id);
+  db.payments = db.payments.filter(p => p.childId !== id);
+  db.charges = db.charges.filter(p => p.childId !== id);
+  Object.values(db.attendance).forEach(day => delete day[id]);
+  save(); closeModal(); render(); toast('Удалено');
+}
+function showChild(id) {
+  const c = child(id); if (!c) return;
+  const b = balance(id);
+  const m = curMonth();
+  let p = 0, a = 0, s = 0;
+  Object.entries(db.attendance).forEach(([d, day]) => { if (d.startsWith(m)) { if (day[id] === 'p') p++; if (day[id] === 'a') a++; if (day[id] === 's') s++; } });
+  const ops = [
+    ...db.charges.filter(x => x.childId === id).map(x => ({ sort: x.month + '-00', when: monthName(x.month), what: x.note || 'Начисление', plus: x.amount })),
+    ...db.payments.filter(x => x.childId === id).map(x => ({ sort: x.date, when: fmtDate(x.date), what: `Оплата${x.method ? ' (' + x.method + ')' : ''}${x.month ? ' за ' + monthName(x.month).toLowerCase() : ''}${x.note ? ' — ' + x.note : ''}`, minus: x.amount }))
+  ].sort((x, y) => y.sort.localeCompare(x.sort));
+  openModal(c.name, `
+    <div class="info">
+      <div><span>Возраст</span>${age(c.birthDate) || '—'} ${c.birthDate ? '(' + fmtDate(c.birthDate) + ')' : ''}</div>
+      <div><span>Группа</span>${esc(c.group || '—')}</div>
+      <div><span>Статус</span>${c.status === 'left' ? 'Выбыл ' + fmtDate(c.leftDate) : 'Посещает с ' + fmtDate(c.startDate)}</div>
+      <div><span>Родитель</span>${esc(c.parentName || '—')}</div>
+      <div><span>Телефон</span>${c.phone ? `<a href="tel:${esc(c.phone)}">${esc(c.phone)}</a>` : '—'}</div>
+      <div><span>Второй контакт</span>${esc(c.parent2 || '—')}</div>
+      <div><span>Оплата в месяц</span>${money(c.fee)}</div>
+      <div><span>Баланс</span>${balanceHtml(b)}</div>
+      <div><span>Посещаемость за ${MONTHS[+m.slice(5) - 1].toLowerCase()}</span>✅ ${p} · ❌ ${a} · 🤒 ${s}</div>
+    </div>
+    ${c.notes ? `<div class="banner" style="display:block">📝 ${esc(c.notes)}</div>` : ''}
+    <h3>История начислений и оплат</h3>
+    ${ops.length ? `<div class="table-wrap"><table><thead><tr><th>Когда</th><th>Операция</th><th class="num">Начислено</th><th class="num">Оплачено</th></tr></thead><tbody>
+      ${ops.map(o => `<tr><td>${o.when}</td><td>${esc(o.what)}</td><td class="num">${o.plus != null ? money(o.plus) : ''}</td><td class="num pos">${o.minus != null ? money(o.minus) : ''}</td></tr>`).join('')}
+    </tbody></table></div>` : '<div class="empty">Операций пока нет</div>'}
+    <div class="form-actions" style="margin-top:16px">
+      <button class="btn danger" onclick="deleteChild('${id}')">Удалить</button>
+      <button class="btn" onclick="childForm('${id}')">Редактировать</button>
+      <button class="btn primary" onclick="paymentForm(null,'${id}')">Принять оплату</button>
+    </div>`, true);
+}
+
+/* ================== ОПЛАТЫ ================== */
+function childOptions(includeId) {
+  return [['', '— выберите ребёнка —']].concat(
+    db.children.filter(c => c.status !== 'left' || c.id === includeId || balance(c.id) > 0)
+      .sort((a, b) => a.name.localeCompare(b.name, 'ru'))
+      .map(c => [c.id, c.name + (c.group ? ` (${c.group})` : '') + (c.status === 'left' ? ' — выбыл' : '')]));
+}
+function prefillFee(sel) {
+  const c = child(sel.value); if (!c) return;
+  const b = balance(c.id);
+  sel.form.elements.amount.value = b > 0 ? b : num(c.fee) || '';
+}
+function paymentForm(id, childId) {
+  const p = id ? db.payments.find(x => x.id === id) : null;
+  let defAmount = '';
+  if (!p && childId) { const b = balance(childId); defAmount = b > 0 ? b : num(child(childId)?.fee) || ''; }
+  openForm(p ? 'Редактировать оплату' : 'Принять оплату', [
+    { name: 'childId', label: 'Ребёнок', type: 'select', required: true, wide: true, options: childOptions(p?.childId || childId), default: childId, attrs: 'onchange="prefillFee(this)"' },
+    { name: 'amount', label: `Сумма (${db.settings.currency})`, type: 'number', required: true, default: defAmount },
+    { name: 'date', label: 'Дата оплаты', type: 'date', required: true, default: todayStr() },
+    { name: 'month', label: 'За какой месяц', type: 'month', default: curMonth() },
+    { name: 'method', label: 'Способ оплаты', type: 'select', options: ['Наличные', 'Перевод', 'Карта', 'Другое'] },
+    { name: 'note', label: 'Примечание', wide: true }
+  ], p, data => {
+    if (!data.amount || data.amount <= 0) { alert('Введите сумму'); return false; }
+    if (p) Object.assign(p, data); else db.payments.push({ id: uid(), ...data });
+  });
+}
+function viewPayments() {
+  $('#topActions').innerHTML = `<button class="btn primary" onclick="paymentForm()">+ Принять оплату</button>`;
+  const list = db.payments.filter(p => (p.date || '').startsWith(ui.month)).sort(byDateDesc);
+  const byMethod = {};
+  list.forEach(p => byMethod[p.method || 'Другое'] = (byMethod[p.method || 'Другое'] || 0) + num(p.amount));
+  return `<div class="grid stats">
+      <div class="stat green"><div class="label">Получено за ${monthName(ui.month).toLowerCase()}</div><div class="value">${money(sum(list, p => p.amount))}</div><div class="sub">${list.length} оплат</div></div>
+      ${Object.entries(byMethod).map(([k, v]) => `<div class="stat"><div class="label">${esc(k)}</div><div class="value">${money(v)}</div></div>`).join('')}
+    </div>
+    <div class="card"><div class="toolbar"><span class="muted">Месяц:</span>${monthInput()}<span class="spacer"></span><button class="btn ghost" onclick="exportPaymentsCSV()">⬇ Excel</button></div>
+    ${list.length ? `<div class="table-wrap"><table><thead><tr><th>Дата</th><th>Ребёнок</th><th>За месяц</th><th>Способ</th><th>Примечание</th><th class="num">Сумма</th><th></th></tr></thead><tbody>
+    ${list.map(p => `<tr><td>${fmtDate(p.date)}</td><td><span class="link" onclick="showChild('${p.childId}')">${esc(childName(p.childId))}</span></td><td>${monthName(p.month)}</td><td>${esc(p.method || '')}</td><td>${esc(p.note || '')}</td><td class="num pos">${money(p.amount)}</td>
+      <td class="actions"><button class="btn sm ghost" onclick="printReceipt('${p.id}')" title="Квитанция">🖨</button> <button class="btn sm ghost" onclick="paymentForm('${p.id}')">✏️</button> <button class="btn sm danger" onclick="removeItem('payments','${p.id}','Удалить оплату?')">✕</button></td></tr>`).join('')}
+    </tbody><tfoot><tr><td colspan="5">Итого</td><td class="num">${money(sum(list, p => p.amount))}</td><td></td></tr></tfoot></table></div>` : '<div class="empty">За этот месяц оплат нет</div>'}
+    </div>`;
+}
+function printReceipt(id) {
+  const p = db.payments.find(x => x.id === id); if (!p) return;
+  const c = child(p.childId);
+  const w = window.open('', '_blank');
+  if (!w) { alert('Разрешите всплывающие окна для печати квитанции'); return; }
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Квитанция</title><style>body{font-family:Arial,sans-serif;padding:30px;max-width:520px}h2{margin:0 0 4px}td{padding:6px 0}td:first-child{color:#777;width:170px}.sum{font-size:22px;font-weight:bold}.sign{margin-top:50px;display:flex;justify-content:space-between}</style></head><body>
+    <h2>${esc(db.settings.name)}</h2><div style="color:#777;margin-bottom:20px">Квитанция об оплате № ${esc(p.id.slice(-6).toUpperCase())}</div>
+    <table><tr><td>Дата</td><td>${fmtDate(p.date)}</td></tr><tr><td>Ребёнок</td><td>${esc(c?.name || '')}</td></tr><tr><td>Плательщик</td><td>${esc(c?.parentName || '')}</td></tr>
+    <tr><td>За месяц</td><td>${monthName(p.month)}</td></tr><tr><td>Способ оплаты</td><td>${esc(p.method || '')}</td></tr>${p.note ? `<tr><td>Примечание</td><td>${esc(p.note)}</td></tr>` : ''}
+    <tr><td>Сумма</td><td class="sum">${money(p.amount)}</td></tr></table>
+    <div class="sign"><span>Принял: ____________</span><span>Подпись: ____________</span></div>
+    <script>window.onload=()=>window.print()<\/script></body></html>`);
+  w.document.close();
+}
+
+/* ================== НАЧИСЛЕНИЯ И ДОЛГИ ================== */
+function chargeForm(id) {
+  const ch = id ? db.charges.find(x => x.id === id) : null;
+  openForm(ch ? 'Редактировать начисление' : 'Дополнительное начисление', [
+    { name: 'childId', label: 'Ребёнок', type: 'select', required: true, wide: true, options: childOptions(ch?.childId) },
+    { name: 'month', label: 'Месяц', type: 'month', required: true, default: ui.month },
+    { name: 'amount', label: `Сумма (${db.settings.currency})`, type: 'number', required: true },
+    { name: 'note', label: 'За что (например: форма, праздник, скидка за пропуски)', wide: true, default: ch ? '' : 'Дополнительно' }
+  ], ch, data => {
+    if (ch) Object.assign(ch, data); else db.charges.push({ id: uid(), auto: false, ...data });
+  });
+}
+function viewDebts() {
+  const m = ui.month;
+  const toCharge = childrenToCharge(m).length;
+  $('#topActions').innerHTML = `<button class="btn" onclick="chargeForm()">+ Доп. начисление</button><button class="btn primary" onclick="generateCharges('${m}')">Начислить за ${MONTHS[+m.slice(5) - 1].toLowerCase()}</button>`;
+  const rows = db.children.map(c => ({ c, b: balance(c.id) }));
+  const debtors = rows.filter(x => x.b > 0).sort((a, b) => b.b - a.b);
+  const prepaid = rows.filter(x => x.b < 0).sort((a, b) => a.b - b.b);
+  const charges = db.charges.filter(x => x.month === m).sort((a, b) => childName(a.childId).localeCompare(childName(b.childId), 'ru'));
+  const charged = sum(charges, x => x.amount);
+  const paidFor = sum(db.payments.filter(p => p.month === m), p => p.amount);
+  return `
+  ${toCharge ? `<div class="banner"><div>⚠️ За ${monthName(m).toLowerCase()} ещё не начислено ${toCharge} детям.</div><button class="btn primary" onclick="generateCharges('${m}')">Начислить</button></div>` : ''}
+  <div class="grid stats">
+    <div class="stat red"><div class="label">Общий долг родителей</div><div class="value">${money(sum(debtors, x => x.b))}</div><div class="sub">должников: ${debtors.length}</div></div>
+    <div class="stat"><div class="label">Начислено за ${monthName(m).toLowerCase()}</div><div class="value">${money(charged)}</div></div>
+    <div class="stat green"><div class="label">Оплачено за ${monthName(m).toLowerCase()}</div><div class="value">${money(paidFor)}</div><div class="sub">${charged ? Math.round(paidFor / charged * 100) + '% собрано' : ''}</div></div>
+    <div class="stat blue"><div class="label">Предоплата (аванс)</div><div class="value">${money(-sum(prepaid, x => x.b))}</div><div class="sub">детей: ${prepaid.length}</div></div>
+  </div>
+  <div class="card"><h3>💸 Должники</h3>
+    ${debtors.length ? `<div class="table-wrap"><table><thead><tr><th>Ребёнок</th><th>Группа</th><th>Родитель</th><th>Телефон</th><th class="num">Долг</th><th></th></tr></thead><tbody>
+    ${debtors.map(x => `<tr><td><span class="link" onclick="showChild('${x.c.id}')">${esc(x.c.name)}</span>${x.c.status === 'left' ? ' <span class="badge gray">выбыл</span>' : ''}</td><td>${esc(x.c.group || '')}</td><td>${esc(x.c.parentName || '')}</td><td>${x.c.phone ? `<a href="tel:${esc(x.c.phone)}">${esc(x.c.phone)}</a>` : ''}</td><td class="num neg">${money(x.b)}</td>
+      <td class="actions"><button class="btn sm primary" onclick="paymentForm(null,'${x.c.id}')">Принять оплату</button></td></tr>`).join('')}
+    </tbody></table></div><div class="toolbar" style="margin-top:10px"><button class="btn ghost" onclick="exportDebtsCSV()">⬇ Скачать список должников</button></div>` : '<div class="empty">Должников нет 🎉</div>'}
+  </div>
+  <div class="card"><div class="toolbar"><h3 style="margin:0">Начисления за месяц</h3><span class="spacer"></span>${monthInput()}</div>
+    ${charges.length ? `<div class="table-wrap"><table><thead><tr><th>Ребёнок</th><th>За что</th><th class="num">Сумма</th><th></th></tr></thead><tbody>
+    ${charges.map(x => `<tr><td>${esc(childName(x.childId))}</td><td>${esc(x.note || '')}</td><td class="num">${money(x.amount)}</td>
+      <td class="actions"><button class="btn sm ghost" onclick="chargeForm('${x.id}')">✏️</button> <button class="btn sm danger" onclick="removeItem('charges','${x.id}','Удалить начисление?')">✕</button></td></tr>`).join('')}
+    </tbody><tfoot><tr><td colspan="2">Итого</td><td class="num">${money(charged)}</td><td></td></tr></tfoot></table></div>` : '<div class="empty">Начислений за этот месяц нет. Нажмите «Начислить», чтобы выставить ежемесячную оплату всем детям.</div>'}
+    <p class="muted" style="font-size:13px">💡 Долг = все начисления − все оплаты. Чтобы сделать скидку (например, за болезнь), отредактируйте сумму начисления.</p>
+  </div>`;
+}
+
+/* ================== ПОСЕЩАЕМОСТЬ ================== */
+function setAtt(date, id, st) {
+  const day = db.attendance[date] || (db.attendance[date] = {});
+  if (day[id] === st) delete day[id]; else day[id] = st;
+  save(); render();
+}
+function allPresent() {
+  const day = db.attendance[ui.date] || (db.attendance[ui.date] = {});
+  attKids().forEach(c => { if (!day[c.id]) day[c.id] = 'p'; });
+  save(); render(); toast('Отмечены все, кто ещё не был отмечен');
+}
+const attKids = () => activeChildren().filter(c => !ui.group || c.group === ui.group);
+function viewAttendance() {
+  const tabs = `<div class="tabs"><button class="${ui.attTab === 'day' ? 'active' : ''}" onclick="ui.attTab='day';render()">Отметить день</button><button class="${ui.attTab === 'month' ? 'active' : ''}" onclick="ui.attTab='month';render()">Табель за месяц</button></div>`;
+  const groupSel = selectHtml(groupOptions(true), ui.group, 'ui.group=this.value;render()');
+  if (ui.attTab === 'month') return tabs + attendanceSheet(groupSel);
+  const kids = attKids();
+  const day = db.attendance[ui.date] || {};
+  const cnt = st => kids.filter(c => day[c.id] === st).length;
+  return tabs + `<div class="grid stats">
+      <div class="stat green"><div class="label">Пришли</div><div class="value">${cnt('p')}</div></div>
+      <div class="stat red"><div class="label">Не пришли</div><div class="value">${cnt('a')}</div></div>
+      <div class="stat yellow"><div class="label">Болеют</div><div class="value">${cnt('s')}</div></div>
+      <div class="stat"><div class="label">Не отмечены</div><div class="value">${kids.length - cnt('p') - cnt('a') - cnt('s')}</div></div>
+    </div>
+    <div class="card"><div class="toolbar"><input type="date" value="${ui.date}" onchange="if(this.value){ui.date=this.value;render()}">${groupSel}<span class="spacer"></span><button class="btn primary" onclick="allPresent()">✓ Все остальные пришли</button></div>
+    ${kids.length ? kids.map(c => `<div class="att-row"><div class="nm"><b>${esc(c.name)}</b> <span class="muted" style="font-size:13px">${esc(c.group || '')}</span></div>
+      <button class="att-btn p ${day[c.id] === 'p' ? 'on' : ''}" onclick="setAtt('${ui.date}','${c.id}','p')">✓ Был</button>
+      <button class="att-btn a ${day[c.id] === 'a' ? 'on' : ''}" onclick="setAtt('${ui.date}','${c.id}','a')">✗ Нет</button>
+      <button class="att-btn s ${day[c.id] === 's' ? 'on' : ''}" onclick="setAtt('${ui.date}','${c.id}','s')">🤒 Болеет</button></div>`).join('') : '<div class="empty">Нет детей</div>'}
+    </div>`;
+}
+function attendanceSheet(groupSel) {
+  const m = ui.month, n = daysInMonth(m), kids = attKids();
+  const days = Array.from({ length: n }, (_, i) => `${m}-${pad(i + 1)}`);
+  const isWE = d => { const w = new Date(d + 'T00:00').getDay(); return w === 0 || w === 6; };
+  const mark = { p: '✓', a: '✗', s: 'Б' };
+  return `<div class="card"><div class="toolbar">${monthInput()}${groupSel}<span class="spacer"></span><span class="muted">✓ был · ✗ не был · Б болеет</span><button class="btn ghost" onclick="window.print()">🖨 Печать</button></div>
+    ${kids.length ? `<div class="table-wrap"><table class="sheet"><thead><tr><th>Ребёнок</th>${days.map(d => `<th class="${isWE(d) ? 'we' : ''}">${+d.slice(8)}</th>`).join('')}<th>✓</th><th>✗</th><th>Б</th></tr></thead><tbody>
+    ${kids.map(c => { let p = 0, a = 0, s = 0; const cells = days.map(d => { const v = db.attendance[d]?.[c.id]; if (v === 'p') p++; if (v === 'a') a++; if (v === 's') s++; return `<td class="${v || ''} ${isWE(d) ? 'we' : ''}">${v ? mark[v] : ''}</td>`; }).join('');
+      return `<tr><td>${esc(c.name)}</td>${cells}<td class="p">${p}</td><td class="a">${a}</td><td class="s">${s}</td></tr>`; }).join('')}
+    <tr><td><b>Присутствовало</b></td>${days.map(d => `<td class="${isWE(d) ? 'we' : ''}"><b>${kids.filter(c => db.attendance[d]?.[c.id] === 'p').length || ''}</b></td>`).join('')}<td colspan="3"></td></tr>
+    </tbody></table></div>` : '<div class="empty">Нет детей</div>'}</div>`;
+}
+
+/* ================== СОТРУДНИКИ ================== */
+function staffForm(id) {
+  const s = id ? employee(id) : null;
+  openForm(s ? 'Редактировать сотрудника' : 'Новый сотрудник', [
+    { name: 'name', label: 'ФИО', required: true, wide: true },
+    { name: 'position', label: 'Должность', type: 'select', options: ['Заведующая', 'Воспитатель', 'Помощник воспитателя', 'Няня', 'Повар', 'Логопед', 'Психолог', 'Музыкальный руководитель', 'Учитель английского', 'Медсестра', 'Уборщица', 'Охранник', 'Бухгалтер', 'Другое'] },
+    { name: 'group', label: 'Группа', type: 'select', options: groupOptions(false) },
+    { name: 'phone', label: 'Телефон', type: 'tel' },
+    { name: 'salary', label: `Оклад в месяц (${db.settings.currency})`, type: 'number' },
+    { name: 'hireDate', label: 'Дата приёма', type: 'date', default: todayStr() },
+    { name: 'status', label: 'Статус', type: 'select', options: [['active', 'Работает'], ['left', 'Уволен']] },
+    { name: 'notes', label: 'Заметки', type: 'textarea', wide: true }
+  ], s, data => { if (s) Object.assign(s, data); else db.staff.push({ id: uid(), ...data }); });
+}
+function viewStaff() {
+  $('#topActions').innerHTML = `<button class="btn primary" onclick="staffForm()">+ Добавить сотрудника</button>`;
+  const list = [...db.staff].sort((a, b) => (a.status === 'left') - (b.status === 'left') || a.name.localeCompare(b.name, 'ru'));
+  const act = activeStaff();
+  return `<div class="grid stats">
+    <div class="stat"><div class="label">Сотрудников</div><div class="value">${act.length}</div></div>
+    <div class="stat pink"><div class="label">Фонд оплаты труда в месяц</div><div class="value">${money(sum(act, s => s.salary))}</div></div>
+    <div class="stat blue"><div class="label">Детей на 1 сотрудника</div><div class="value">${act.length ? (activeChildren().length / act.length).toFixed(1) : '—'}</div></div>
+  </div><div class="card">${list.length ? `<div class="table-wrap"><table><thead><tr><th>ФИО</th><th>Должность</th><th>Группа</th><th>Телефон</th><th>Принят</th><th class="num">Оклад</th><th></th></tr></thead><tbody>
+    ${list.map(s => `<tr><td><b>${esc(s.name)}</b>${s.status === 'left' ? ' <span class="badge gray">уволен</span>' : ''}${s.notes ? ' <span title="' + esc(s.notes) + '">📝</span>' : ''}</td><td>${esc(s.position || '')}</td><td>${esc(s.group || '')}</td><td>${s.phone ? `<a href="tel:${esc(s.phone)}">${esc(s.phone)}</a>` : ''}</td><td>${fmtDate(s.hireDate)}</td><td class="num">${money(s.salary)}</td>
+    <td class="actions"><button class="btn sm" onclick="salaryForm(null,'${s.id}')">Выплатить</button> <button class="btn sm ghost" onclick="staffForm('${s.id}')">✏️</button> <button class="btn sm danger" onclick="removeItem('staff','${s.id}','Удалить сотрудника? История выплат останется.\\nЕсли сотрудник уволился — лучше поставьте статус «Уволен».')">✕</button></td></tr>`).join('')}
+  </tbody></table></div>` : '<div class="empty">Сотрудников пока нет</div>'}</div>`;
+}
+
+/* ================== ЗАРПЛАТЫ ================== */
+function salaryForm(id, staffId) {
+  const s = id ? db.salaries.find(x => x.id === id) : null;
+  let def = '';
+  if (!s && staffId) { const e = employee(staffId); def = Math.max(0, num(e?.salary) - sum(db.salaries.filter(x => x.staffId === staffId && x.month === ui.month), x => x.amount)) || ''; }
+  const opts = [['', '— выберите сотрудника —']].concat(db.staff.filter(x => x.status !== 'left' || x.id === (s?.staffId || staffId)).sort((a, b) => a.name.localeCompare(b.name, 'ru')).map(x => [x.id, x.name + (x.position ? ` (${x.position})` : '')]));
+  openForm(s ? 'Редактировать выплату' : 'Выплата сотруднику', [
+    { name: 'staffId', label: 'Сотрудник', type: 'select', required: true, wide: true, options: opts, default: staffId },
+    { name: 'type', label: 'Вид выплаты', type: 'select', options: ['Зарплата', 'Аванс', 'Премия', 'Отпускные', 'Другое'] },
+    { name: 'amount', label: `Сумма (${db.settings.currency})`, type: 'number', required: true, default: def },
+    { name: 'month', label: 'За какой месяц', type: 'month', required: true, default: ui.month },
+    { name: 'date', label: 'Дата выплаты', type: 'date', required: true, default: todayStr() },
+    { name: 'note', label: 'Примечание', wide: true }
+  ], s, data => {
+    if (!data.amount || data.amount <= 0) { alert('Введите сумму'); return false; }
+    if (s) Object.assign(s, data); else db.salaries.push({ id: uid(), ...data });
+  });
+}
+function viewSalaries() {
+  const m = ui.month;
+  $('#topActions').innerHTML = `<button class="btn primary" onclick="salaryForm()">+ Выплата</button>`;
+  const paid = db.salaries.filter(x => x.month === m).sort(byDateDesc);
+  const staff = db.staff.filter(s => s.status !== 'left' || paid.some(p => p.staffId === s.id)).sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+  const rows = staff.map(s => { const p = sum(paid.filter(x => x.staffId === s.id), x => x.amount); return { s, p, rest: num(s.salary) - p }; });
+  return `<div class="grid stats">
+    <div class="stat"><div class="label">Начислено окладов</div><div class="value">${money(sum(rows, r => r.s.salary))}</div></div>
+    <div class="stat green"><div class="label">Выплачено за ${monthName(m).toLowerCase()}</div><div class="value">${money(sum(paid, x => x.amount))}</div></div>
+    <div class="stat red"><div class="label">Осталось выплатить</div><div class="value">${money(sum(rows, r => Math.max(0, r.rest)))}</div></div>
+  </div>
+  <div class="card"><div class="toolbar"><h3 style="margin:0">Ведомость</h3><span class="spacer"></span>${monthInput()}</div>
+    ${rows.length ? `<div class="table-wrap"><table><thead><tr><th>Сотрудник</th><th>Должность</th><th class="num">Оклад</th><th class="num">Выплачено</th><th class="num">Остаток</th><th></th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td><b>${esc(r.s.name)}</b></td><td>${esc(r.s.position || '')}</td><td class="num">${money(r.s.salary)}</td><td class="num pos">${money(r.p)}</td>
+      <td class="num">${r.rest > 0 ? `<span class="neg">${money(r.rest)}</span>` : r.rest < 0 ? `<span class="badge yellow">переплата ${money(-r.rest)}</span>` : '<span class="badge green">выплачено</span>'}</td>
+      <td class="actions">${r.rest > 0 ? `<button class="btn sm primary" onclick="salaryForm(null,'${r.s.id}')">Выплатить</button>` : ''}</td></tr>`).join('')}
+    </tbody></table></div>` : '<div class="empty">Добавьте сотрудников в разделе «Сотрудники»</div>'}
+  </div>
+  <div class="card"><h3>Выплаты за ${monthName(m).toLowerCase()}</h3>
+    ${paid.length ? `<div class="table-wrap"><table><thead><tr><th>Дата</th><th>Сотрудник</th><th>Вид</th><th>Примечание</th><th class="num">Сумма</th><th></th></tr></thead><tbody>
+    ${paid.map(x => `<tr><td>${fmtDate(x.date)}</td><td>${esc(staffName(x.staffId))}</td><td><span class="badge">${esc(x.type || '')}</span></td><td>${esc(x.note || '')}</td><td class="num">${money(x.amount)}</td>
+      <td class="actions"><button class="btn sm ghost" onclick="salaryForm('${x.id}')">✏️</button> <button class="btn sm danger" onclick="removeItem('salaries','${x.id}','Удалить выплату?')">✕</button></td></tr>`).join('')}
+    </tbody><tfoot><tr><td colspan="4">Итого</td><td class="num">${money(sum(paid, x => x.amount))}</td><td></td></tr></tfoot></table></div>` : '<div class="empty">Выплат нет</div>'}
+  </div>`;
+}
+
+/* ================== РАСХОДЫ ================== */
+function expenseForm(id) {
+  const e = id ? db.expenses.find(x => x.id === id) : null;
+  openForm(e ? 'Редактировать расход' : 'Новый расход', [
+    { name: 'date', label: 'Дата', type: 'date', required: true, default: todayStr() },
+    { name: 'category', label: 'Категория', type: 'select', options: db.settings.expenseCategories },
+    { name: 'amount', label: `Сумма (${db.settings.currency})`, type: 'number', required: true },
+    { name: 'supplier', label: 'Кому / где куплено' },
+    { name: 'description', label: 'Описание', wide: true }
+  ], e, data => {
+    if (!data.amount || data.amount <= 0) { alert('Введите сумму'); return false; }
+    if (e) Object.assign(e, data); else db.expenses.push({ id: uid(), ...data });
+  });
+}
+function viewExpenses() {
+  $('#topActions').innerHTML = `<button class="btn primary" onclick="expenseForm()">+ Добавить расход</button>`;
+  const monthList = db.expenses.filter(e => (e.date || '').startsWith(ui.month));
+  const list = monthList.filter(e => !ui.category || e.category === ui.category).sort(byDateDesc);
+  const total = sum(monthList, e => e.amount);
+  const cats = {};
+  monthList.forEach(e => cats[e.category || 'Прочее'] = (cats[e.category || 'Прочее'] || 0) + num(e.amount));
+  const sorted = Object.entries(cats).sort((a, b) => b[1] - a[1]);
+  const max = sorted[0]?.[1] || 1;
+  return `<div class="grid two">
+    <div class="card"><h3>Расходы за ${monthName(ui.month).toLowerCase()}: ${money(total)}</h3>
+      ${sorted.length ? sorted.map(([k, v]) => `<div class="bar-row"><span>${esc(k)}</span><div class="bar"><i style="width:${v / max * 100}%"></i></div><span class="num">${money(v)}</span></div>`).join('') : '<div class="empty">Нет расходов</div>'}
+    </div>
+    <div class="card"><h3>Для сравнения</h3>
+      <div class="bar-row"><span>Поступления</span><div class="bar"><i style="width:100%;background:var(--green)"></i></div><span class="num">${money(sum(db.payments.filter(p => (p.date || '').startsWith(ui.month)), p => p.amount))}</span></div>
+      <div class="bar-row"><span>Зарплаты</span><div class="bar"><i style="width:100%;background:var(--yellow)"></i></div><span class="num">${money(sum(db.salaries.filter(p => (p.date || '').startsWith(ui.month)), p => p.amount))}</span></div>
+      <div class="bar-row"><span>Расходы</span><div class="bar"><i style="width:100%"></i></div><span class="num">${money(total)}</span></div>
+    </div>
+  </div>
+  <div class="card"><div class="toolbar">${monthInput()}${selectHtml([['', 'Все категории']].concat(db.settings.expenseCategories.map(c => [c, c])), ui.category, 'ui.category=this.value;render()')}<span class="spacer"></span><button class="btn ghost" onclick="exportExpensesCSV()">⬇ Excel</button></div>
+    ${list.length ? `<div class="table-wrap"><table><thead><tr><th>Дата</th><th>Категория</th><th>Описание</th><th>Кому</th><th class="num">Сумма</th><th></th></tr></thead><tbody>
+    ${list.map(e => `<tr><td>${fmtDate(e.date)}</td><td><span class="badge">${esc(e.category || '')}</span></td><td>${esc(e.description || '')}</td><td>${esc(e.supplier || '')}</td><td class="num">${money(e.amount)}</td>
+      <td class="actions"><button class="btn sm ghost" onclick="expenseForm('${e.id}')">✏️</button> <button class="btn sm danger" onclick="removeItem('expenses','${e.id}','Удалить расход?')">✕</button></td></tr>`).join('')}
+    </tbody><tfoot><tr><td colspan="4">Итого</td><td class="num">${money(sum(list, e => e.amount))}</td><td></td></tr></tfoot></table></div>` : '<div class="empty">Расходов нет</div>'}
+  </div>`;
+}
+
+/* ================== ОТЧЁТЫ ================== */
+function yearData(y) {
+  return Array.from({ length: 12 }, (_, i) => {
+    const m = `${y}-${pad(i + 1)}`;
+    const inc = sum(db.payments.filter(p => (p.date || '').startsWith(m)), p => p.amount);
+    const sal = sum(db.salaries.filter(p => (p.date || '').startsWith(m)), p => p.amount);
+    const exp = sum(db.expenses.filter(p => (p.date || '').startsWith(m)), p => p.amount);
+    const charged = sum(db.charges.filter(c => c.month === m), c => c.amount);
+    return { m, i, inc, sal, exp, charged, profit: inc - sal - exp };
+  });
+}
+function viewReports() {
+  $('#topActions').innerHTML = `<button class="btn ghost" onclick="window.print()">🖨 Печать</button>`;
+  const y = ui.year, data = yearData(y);
+  const T = k => sum(data, d => d[k]);
+  const max = Math.max(1, ...data.map(d => Math.max(d.inc, d.sal + d.exp)));
+  return `<div class="toolbar"><button class="btn ghost" onclick="ui.year--;render()">←</button><b style="font-size:18px">${y} год</b><button class="btn ghost" onclick="ui.year++;render()">→</button></div>
+  <div class="grid stats">
+    <div class="stat green"><div class="label">Поступления за год</div><div class="value">${money(T('inc'))}</div></div>
+    <div class="stat yellow"><div class="label">Зарплаты за год</div><div class="value">${money(T('sal'))}</div></div>
+    <div class="stat pink"><div class="label">Расходы за год</div><div class="value">${money(T('exp'))}</div></div>
+    <div class="stat ${T('profit') >= 0 ? 'green' : 'red'}"><div class="label">Прибыль за год</div><div class="value">${money(T('profit'))}</div></div>
+  </div>
+  <div class="card"><div class="toolbar"><h3 style="margin:0">Доходы и затраты по месяцам</h3><span class="spacer"></span><div class="legend"><span><i style="background:var(--green)"></i>Поступления</span><span><i style="background:var(--pink)"></i>Зарплаты + расходы</span></div></div>
+    <div class="chart">${data.map(d => `<div class="col" title="${MONTHS[d.i]}: поступления ${money(d.inc)}, затраты ${money(d.sal + d.exp)}"><div class="pair"><i class="inc" style="height:${d.inc / max * 100}%"></i><i class="exp" style="height:${(d.sal + d.exp) / max * 100}%"></i></div><small>${MONTHS_SHORT[d.i]}</small></div>`).join('')}</div>
+  </div>
+  <div class="card"><div class="table-wrap"><table><thead><tr><th>Месяц</th><th class="num">Начислено родителям</th><th class="num">Поступления</th><th class="num">Зарплаты</th><th class="num">Расходы</th><th class="num">Прибыль</th></tr></thead><tbody>
+    ${data.map(d => `<tr><td>${MONTHS[d.i]}</td><td class="num">${money(d.charged)}</td><td class="num">${money(d.inc)}</td><td class="num">${money(d.sal)}</td><td class="num">${money(d.exp)}</td><td class="num ${d.profit >= 0 ? 'pos' : 'neg'}">${money(d.profit)}</td></tr>`).join('')}
+  </tbody><tfoot><tr><td>Итого</td><td class="num">${money(T('charged'))}</td><td class="num">${money(T('inc'))}</td><td class="num">${money(T('sal'))}</td><td class="num">${money(T('exp'))}</td><td class="num">${money(T('profit'))}</td></tr></tfoot></table></div>
+  <div class="toolbar" style="margin-top:12px"><button class="btn ghost" onclick="exportYearCSV()">⬇ Скачать отчёт в Excel</button></div></div>`;
+}
+
+/* ================== ЭКСПОРТ CSV (Excel) ================== */
+function downloadFile(name, content, type) {
+  const blob = new Blob([content], { type });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function csv(name, header, rows) {
+  const cell = v => { const s = String(v ?? ''); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const text = '﻿' + [header, ...rows].map(r => r.map(cell).join(';')).join('\r\n');
+  downloadFile(name, text, 'text/csv;charset=utf-8');
+}
+const exportChildrenCSV = () => csv('дети.csv', ['ФИО', 'Дата рождения', 'Группа', 'Родитель', 'Телефон', 'Второй контакт', 'Оплата в месяц', 'Поступил', 'Статус', 'Баланс (долг +)', 'Заметки'],
+  filteredChildren().map(c => [c.name, fmtDate(c.birthDate), c.group, c.parentName, c.phone, c.parent2, c.fee, fmtDate(c.startDate), c.status === 'left' ? 'Выбыл' : 'Посещает', balance(c.id), c.notes]));
+const exportPaymentsCSV = () => csv(`оплаты-${ui.month}.csv`, ['Дата', 'Ребёнок', 'За месяц', 'Способ', 'Сумма', 'Примечание'],
+  db.payments.filter(p => (p.date || '').startsWith(ui.month)).sort(byDateDesc).map(p => [fmtDate(p.date), childName(p.childId), monthName(p.month), p.method, p.amount, p.note]));
+const exportExpensesCSV = () => csv(`расходы-${ui.month}.csv`, ['Дата', 'Категория', 'Описание', 'Кому', 'Сумма'],
+  db.expenses.filter(e => (e.date || '').startsWith(ui.month)).sort(byDateDesc).map(e => [fmtDate(e.date), e.category, e.description, e.supplier, e.amount]));
+const exportDebtsCSV = () => csv(`должники-${todayStr()}.csv`, ['Ребёнок', 'Группа', 'Родитель', 'Телефон', 'Долг'],
+  db.children.map(c => ({ c, b: balance(c.id) })).filter(x => x.b > 0).sort((a, b) => b.b - a.b).map(x => [x.c.name, x.c.group, x.c.parentName, x.c.phone, x.b]));
+const exportYearCSV = () => csv(`отчёт-${ui.year}.csv`, ['Месяц', 'Начислено', 'Поступления', 'Зарплаты', 'Расходы', 'Прибыль'],
+  yearData(ui.year).map(d => [MONTHS[d.i], d.charged, d.inc, d.sal, d.exp, d.profit]));
+
+/* ================== НАСТРОЙКИ ================== */
+function viewSettings() {
+  const s = db.settings;
+  const counts = `детей: ${db.children.length}, оплат: ${db.payments.length}, сотрудников: ${db.staff.length}, расходов: ${db.expenses.length}`;
+  return `<div class="card"><h3>Общие настройки</h3>
+    <form class="form" id="sf" onsubmit="saveSettings(event)">
+      <label class="field"><span>Название детского сада</span><input name="name" value="${esc(s.name)}"></label>
+      <label class="field"><span>Валюта</span><input name="currency" value="${esc(s.currency)}" placeholder="сом, ₸, ₽, $..."></label>
+      <label class="field"><span>Группы (каждая с новой строки)</span><textarea name="groups" rows="6">${esc(s.groups.join('\n'))}</textarea></label>
+      <label class="field"><span>Категории расходов (каждая с новой строки)</span><textarea name="cats" rows="6">${esc(s.expenseCategories.join('\n'))}</textarea></label>
+      <div class="form-actions"><button class="btn primary">Сохранить настройки</button></div>
+    </form></div>
+  <div class="card"><h3>💾 Резервная копия</h3>
+    <p class="muted">Все данные хранятся только в этом браузере на этом устройстве (${counts}). Регулярно скачивайте резервную копию — например, раз в неделю — и храните её на флешке, в Google Drive или в Telegram «Избранное». Если очистить браузер или сменить компьютер, данные можно будет восстановить только из копии.</p>
+    <div class="toolbar"><button class="btn primary" onclick="exportData()">⬇ Скачать резервную копию</button><button class="btn" onclick="$('#importFile').click()">⬆ Восстановить из копии</button></div>
+    ${db.lastBackup ? `<p class="muted">Последняя копия: ${fmtDate(db.lastBackup)}</p>` : '<p class="neg">Резервная копия ещё ни разу не делалась.</p>'}
+  </div>
+  <div class="card"><h3>Прочее</h3><div class="toolbar">
+    <button class="btn ghost" onclick="loadDemo()">Загрузить демо-данные</button>
+    <button class="btn danger" onclick="wipeAll()">Удалить все данные</button></div></div>`;
+}
+function saveSettings(e) {
+  e.preventDefault();
+  const f = e.target.elements;
+  const lines = v => v.split('\n').map(x => x.trim()).filter(Boolean);
+  db.settings.name = f.name.value.trim() || 'LULUPI KIDS';
+  db.settings.currency = f.currency.value.trim() || 'сом';
+  db.settings.groups = lines(f.groups.value);
+  db.settings.expenseCategories = lines(f.cats.value);
+  if (!db.settings.expenseCategories.length) db.settings.expenseCategories = ['Прочее'];
+  save(); render(); toast('Настройки сохранены');
+}
+function exportData() {
+  db.lastBackup = todayStr(); save();
+  downloadFile(`lulupi-kids-копия-${todayStr()}.json`, JSON.stringify(db, null, 1), 'application/json');
+  render();
+}
+function importData(input) {
+  const file = input.files[0]; input.value = '';
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const d = JSON.parse(r.result);
+      if (!d || !Array.isArray(d.children) || !d.settings) throw new Error('Это не файл резервной копии');
+      if (!confirm('Заменить текущие данные данными из файла? Текущие данные будут потеряны.')) return;
+      localStorage.setItem(KEY, JSON.stringify(d));
+      db = load(); render(); toast('Данные восстановлены');
+    } catch (e) { alert('Ошибка: ' + e.message); }
+  };
+  r.readAsText(file);
+}
+function wipeAll() {
+  if (!confirm('Удалить ВСЕ данные? Это нельзя отменить. Сначала скачайте резервную копию!')) return;
+  if (prompt('Для подтверждения напишите: УДАЛИТЬ') !== 'УДАЛИТЬ') return;
+  db = JSON.parse(JSON.stringify(DEFAULT)); save(); go('dashboard'); toast('Все данные удалены');
+}
+function loadDemo() {
+  if (db.children.length || db.staff.length) { if (!confirm('Демо-данные будут добавлены к существующим. Продолжить?')) return; }
+  const m = curMonth(), [Y, M] = m.split('-').map(Number);
+  const prev = M === 1 ? `${Y - 1}-12` : `${Y}-${pad(M - 1)}`;
+  const g = db.settings.groups;
+  const kids = [['Айсулуу Токтогулова', '2021-03-14', 2, 'Гульнара', 15000], ['Тимур Асанов', '2020-07-02', 3, 'Бакыт', 15000], ['Амина Беккулова', '2022-01-20', 1, 'Жылдыз', 13000], ['Эмир Садыков', '2021-11-05', 2, 'Нурлан', 15000], ['Сафия Исмаилова', '2022-05-30', 0, 'Айгерим', 12000], ['Алихан Мамытов', '2020-09-12', 3, 'Мирлан', 15000], ['Нурай Осмонова', '2021-06-18', 2, 'Чолпон', 15000], ['Давид Ким', '2022-08-08', 0, 'Елена', 12000]];
+  const ids = kids.map(([name, birthDate, gi, parent, fee], i) => {
+    const id = uid() + i;
+    db.children.push({ id, name, birthDate, group: g[Math.min(gi, g.length - 1)] || '', parentName: parent, phone: '+996 700 ' + (100000 + i * 12345).toString().slice(0, 6), parent2: '', fee, startDate: `${Y - 1}-09-01`, status: 'active', leftDate: '', notes: i === 2 ? 'Аллергия на мёд' : '' });
+    [prev, m].forEach(mm => db.charges.push({ id: uid(), childId: id, month: mm, amount: fee, note: 'Ежемесячная оплата', auto: true }));
+    db.payments.push({ id: uid(), childId: id, amount: fee, date: `${prev}-05`, month: prev, method: i % 2 ? 'Перевод' : 'Наличные', note: '' });
+    if (i % 3 !== 0) db.payments.push({ id: uid(), childId: id, amount: i === 4 ? fee / 2 : fee, date: `${m}-0${(i % 5) + 1}`, month: m, method: i % 2 ? 'Перевод' : 'Наличные', note: '' });
+    return id;
+  });
+  const staff = [['Мария Петровна', 'Заведующая', 35000], ['Айжан Абдыкадырова', 'Воспитатель', 25000], ['Света Иванова', 'Помощник воспитателя', 18000], ['Гулмира Апасова', 'Повар', 20000]];
+  staff.forEach(([name, position, salary], i) => {
+    const id = uid() + 's' + i;
+    db.staff.push({ id, name, position, group: '', phone: '', salary, hireDate: `${Y - 1}-08-15`, status: 'active', notes: '' });
+    db.salaries.push({ id: uid(), staffId: id, type: 'Зарплата', amount: salary, month: prev, date: `${prev}-28`, note: '' });
+    if (i < 2) db.salaries.push({ id: uid(), staffId: id, type: 'Аванс', amount: salary * 0.4, month: m, date: `${m}-10`, note: '' });
+  });
+  [['Аренда', 40000, 'Аренда помещения'], ['Продукты', 18500, 'Овощи, мясо, молочка'], ['Коммунальные услуги', 6200, 'Свет, вода, газ'], ['Игрушки и пособия', 4300, 'Пластилин, краски'], ['Хозтовары', 2100, 'Моющие средства']].forEach(([category, amount, description], i) => {
+    db.expenses.push({ id: uid(), date: `${m}-0${i + 2}`, category: db.settings.expenseCategories.includes(category) ? category : 'Прочее', amount, supplier: '', description });
+    db.expenses.push({ id: uid(), date: `${prev}-0${i + 2}`, category: db.settings.expenseCategories.includes(category) ? category : 'Прочее', amount, supplier: '', description });
+  });
+  const today = new Date();
+  for (let d = 1; d <= today.getDate(); d++) {
+    const date = `${m}-${pad(d)}`, wd = new Date(date + 'T00:00').getDay();
+    if (wd === 0 || wd === 6) continue;
+    db.attendance[date] = db.attendance[date] || {};
+    ids.forEach((id, i) => { db.attendance[date][id] = (d + i) % 9 === 0 ? 's' : (d * (i + 1)) % 11 === 0 ? 'a' : 'p'; });
+  }
+  save(); go('dashboard'); toast('Демо-данные загружены');
+}
+
+/* ================== ЗАПУСК ================== */
+const VIEWS = { dashboard: viewDashboard, children: viewChildren, payments: viewPayments, debts: viewDebts, attendance: viewAttendance, staff: viewStaff, salaries: viewSalaries, expenses: viewExpenses, reports: viewReports, settings: viewSettings };
+render();
+</script>
+</body>
+</html>
