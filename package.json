@@ -1,0 +1,15 @@
+{
+  "name": "janarai-crm",
+  "version": "1.0.0",
+  "description": "Janarai CRM — лёгкая CRM-система без внешних зависимостей (Node.js + SQLite)",
+  "type": "module",
+  "main": "server/index.js",
+  "engines": { "node": ">=22.5" },
+  "scripts": {
+    "start": "node --no-warnings=ExperimentalWarning server/index.js",
+    "dev": "node --no-warnings=ExperimentalWarning --watch server/index.js",
+    "seed": "node --no-warnings=ExperimentalWarning server/seed.js",
+    "test": "node --no-warnings=ExperimentalWarning --test test/*.test.js"
+  },
+  "license": "MIT"
+}
